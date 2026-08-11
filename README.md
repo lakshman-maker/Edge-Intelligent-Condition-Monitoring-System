@@ -37,8 +37,8 @@ and performs local signal processing and TinyML inference to detect machine faul
 ## Hardware
 
 - ESP32-WROOM-32
-- MPU6050 vibration sensor
--  PZEM-004T AC Current Sensor
+- ADXL345 vibration sensor
+- PZEM-004T AC Current Sensor
 - DS18B20 Temperature Sensor
 - 3-Phase Induction Motor
 
