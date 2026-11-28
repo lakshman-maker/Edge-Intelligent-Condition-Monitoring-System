@@ -14,11 +14,11 @@ An autonomous, edge-native condition monitoring and predictive maintenance node 
 
 ## Key Engineering Highlights
 
-* **Dynamic Hardware UART2 Multiplexing:** Polls three independent PZEM-004T v3.0 power transducers by dynamically remapping ESP32 `HardwareSerial(2)` across GPIO pairs `(16/17)`, `(25/26)`, and `(32/33)` with calibrated settle delays—eliminating Modbus bus collisions, external multiplexer ICs, and CPU-blocking `SoftwareSerial` Watchdog crashes.
-* **On-Chip Spectral DSP & Dynamic Gravity Cancellation:** Samples triaxial vibration via an ADXL345 at **800 Hz**, strips orientation-dependent gravitational DC bias via 256-sample dynamic AC-coupling, runs a **256-point Hamming-windowed Radix-2 FFT**, and integrates frequency-domain vibration velocity ($v_{\text{RMS}}$ in mm/s).
-* **Decoupled Hybrid Intelligence:** Runs an EON™-compiled **int8 Keras neural regression model** (1.00 ms latency, 1.20 KB RAM) alongside a deterministic **Composite Stress Index ($S_{\text{comp}} \in [1.0, 10.0]$)**. AI regression variance is architecturally decoupled from physical safety trips.
-* **Non-Rigid Test-Bench Calibration:** Incorporates baseline deadbands ($5.0\text{–}25.0\text{ mm/s}$ vibration, $6.0\%\text{–}20.0\%$ phase unbalance) tailored for unbolted, mechanically compliant plinths—achieving **zero false-positive warnings** during normal unloaded running.
-* **Sub-50 ms Offline Safety Interlock:** Isolates real-time sensing and protection on **Core 1** while **Core 0** handles non-blocking MQTT uploads. Latches a continuous flatline acoustic alarm in **39.65 ms** upon overcurrent ($I_{\max} > 1.65\text{ A}$)—**411× faster** than a 16.3 s cloud polling loop, with 100% uptime during network outages.
+* **Dynamic Hardware UART2 Multiplexing:** Polls three independent PZEM-004T v3.0 power transducers by dynamically remapping ESP32 `HardwareSerial(2)` across GPIO pairs `(16/17)`, `(25/26)`, and `(32/33)` with calibrated settle delays eliminating Modbus bus collisions, external multiplexer ICs, and CPU-blocking `SoftwareSerial` Watchdog crashes.
+* **On-Chip Spectral DSP & Dynamic Gravity Cancellation:** Samples triaxial vibration via an ADXL345 at **800 Hz**, strips orientation-dependent gravitational DC bias via 256-sample dynamic AC-coupling, runs a **256-point Hamming-windowed Radix-2 FFT**, and integrates frequency-domain vibration velocity (v_RMS in mm/s).
+* **Decoupled Hybrid Intelligence:** Runs an EON™-compiled **int8 Keras neural regression model** (1.00 ms latency, 1.20 KB RAM) alongside a deterministic **Composite Stress Index (S_comp in [1.0, 10.0])**. AI regression variance is architecturally decoupled from physical safety trips.
+* **Non-Rigid Test-Bench Calibration:** Incorporates baseline deadbands (5.0–25.0 mm/s vibration, 6.0–20.0 phase unbalance) tailored for unbolted, mechanically compliant plinths—achieving **zero false-positive warnings** during normal unloaded running.
+* **Sub-50 ms Offline Safety Interlock:** Isolates real-time sensing and protection on **Core 1** while **Core 0** handles non-blocking MQTT uploads. Latches a continuous flatline acoustic alarm in **39.65 ms** upon overcurrent (I_max > 1.65 A **411× faster** than a 16.3 s cloud polling loop, with 100% uptime during network outages.
 
 ---
 
@@ -96,7 +96,7 @@ An autonomous, edge-native condition monitoring and predictive maintenance node 
 ## Signal Processing, TinyML & Stress Engine
 
 ### 1. On-Chip Vibration DSP
-* **Dynamic AC-Coupling:** Computes mean DC offset $\bar{a}_{DC}$ across $N = 256$ vertical samples ($a_z[n]$) and subtracts it to remove tilt/gravity bias before evaluating true dynamic RMS acceleration ($a_{\text{RMS}}$).
+* **Dynamic AC-Coupling:** Computes mean DC offset $\bar{a}_{DC}$ across $N = 256$ vertical samples (a_z[n]) and subtracts it to remove tilt/gravity bias before evaluating true dynamic RMS acceleration (a_RMS).
 * **Spectral Velocity Integration:** Applies a symmetric Hamming window and 256-point Radix-2 FFT to locate dominant frequency $f_{\text{dom}}$ (bin resolution $800 / 256 = 3.125\text{ Hz}$), then computes ISO-aligned velocity:
   $$v_{\text{RMS}} = \frac{a_{\text{RMS}} \cdot 1000}{2\pi f_{\text{dom}}} \quad (\text{for } f_{\text{dom}} \ge 5.0\text{ Hz})$$
 
